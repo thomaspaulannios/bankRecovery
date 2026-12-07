@@ -21,7 +21,7 @@ struct AccountRowView: View {
                 .font(.headline)
                 .foregroundStyle(.primary)
 
-            Text("A/c No: \(account.accountNumber)")
+            Text("A/c No: " + String(account.accountNumber))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 

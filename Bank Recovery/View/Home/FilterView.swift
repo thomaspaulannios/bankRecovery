@@ -5,6 +5,7 @@ struct FilterView: View {
 
     @Binding var selectedNPAClasses: Set<NPAClass>
     @Binding var selectedNPATypes: Set<NPAType>
+    @Binding var sortByNPAClass: Bool
 
     var onClear: () -> Void
 
@@ -31,6 +32,10 @@ struct FilterView: View {
                             toggle(value, in: &selectedNPATypes)
                         }
                     }
+                }
+
+                Section("Sort") {
+                    Toggle("Sort NPA in ascending order", isOn: $sortByNPAClass)
                 }
             }
             .navigationTitle("Filters")
@@ -85,6 +90,7 @@ struct FilterView: View {
     FilterView(
         selectedNPAClasses: .constant([]),
         selectedNPATypes: .constant([]),
+        sortByNPAClass: .constant(true),
         onClear: {}
     )
 }

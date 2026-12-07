@@ -66,7 +66,7 @@
         "CODE_SIGN_IDENTITY[config=Debug][sdk=iphoneos*]": "iPhone Developer",
         "CODE_SIGN_IDENTITY[config=Release][sdk=iphoneos*]": "iPhone Distribution",
         "CODE_SIGN_STYLE": "Manual",
-        "CURRENT_PROJECT_VERSION": "1",
+        "CURRENT_PROJECT_VERSION": "2",
         "DEVELOPMENT_TEAM": "",
         "DEVELOPMENT_TEAM[sdk=iphoneos*]": "58AAJB6MU8",
         "ENABLE_PREVIEWS": "YES",

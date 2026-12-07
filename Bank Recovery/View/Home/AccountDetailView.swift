@@ -23,7 +23,7 @@ struct AccountDetailView: View {
 
                 detailRow("SL No", "\(account.slNo)")
                 detailRow("Scheme", account.schemeDesc)
-                detailRow("Account Number", "\(account.accountNumber)")
+                detailRow("Account Number", String(account.accountNumber))
                 detailRow("Name", account.name)
                 detailRow("Phone", "\(account.phoneNum)")
                 detailRow("Issue Date", account.issueDate)

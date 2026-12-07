@@ -38,7 +38,7 @@ enum BankRecoveryMapper {
 
                 // MARK: Basic Details
 
-                issueDate: string(row, 5),
+                issueDate: excelDateString(row, 5),
                 loanAmount: double(row, 6),
                 prncplOvd: double(row, 7),
                 interestDue: double(row, 8),
@@ -67,9 +67,9 @@ enum BankRecoveryMapper {
     private static func mapRR(_ row: [String]) -> RRModel? {
 
         let model = RRModel(
-            regNoticeRR: string(row, 13),
+            regNoticeRR: excelDateString(row, 13),
             rrNumber: string(row, 14),
-            rrDate: string(row, 15)
+            rrDate: excelDateString(row, 15)
         )
 
         guard model.regNoticeRR != nil ||
@@ -86,12 +86,12 @@ enum BankRecoveryMapper {
     private static func mapARC(_ row: [String]) -> ARCModel? {
 
         let model = ARCModel(
-            regNoticeARC: string(row, 16),
+            regNoticeARC: excelDateString(row, 16),
             arcNumber: integer(row, 17),
-            arcDate: string(row, 18),
-            arcAward: string(row, 19),
-            epFiling: string(row, 20),
-            epSale: string(row, 21)
+            arcDate: excelDateString(row, 18),
+            arcAward: excelDateString(row, 19),
+            epFiling: excelDateString(row, 20),
+            epSale: excelDateString(row, 21)
         )
 
         guard model.regNoticeARC != nil ||
@@ -113,17 +113,17 @@ enum BankRecoveryMapper {
     ) -> SARFAESIModel? {
 
         let model = SARFAESIModel(
-            regNoticeSARFAESI: string(row, 22),
-            sarfaesi13_2: string(row, 23),
-            sarfaesi13_4: string(row, 24),
-            sarfPub: string(row, 25),
-            sarfCJM: string(row, 26),
-            sarfEviction: string(row, 27),
-            sarfValuation: string(row, 28),
-            sarfPrice: string(row, 29),
-            sarfSale1: string(row, 30),
-            sarfSale2: string(row, 31),
-            sarfSale3: string(row, 32)
+            regNoticeSARFAESI: excelDateString(row, 22),
+            sarfaesi13_2: excelDateString(row, 23),
+            sarfaesi13_4: excelDateString(row, 24),
+            sarfPub: excelDateString(row, 25),
+            sarfCJM: excelDateString(row, 26),
+            sarfEviction: excelDateString(row, 27),
+            sarfValuation: excelDateString(row, 28),
+            sarfPrice: excelDateString(row, 29),
+            sarfSale1: excelDateString(row, 30),
+            sarfSale2: excelDateString(row, 31),
+            sarfSale3: excelDateString(row, 32)
         )
 
         guard model.regNoticeSARFAESI != nil ||
@@ -184,6 +184,29 @@ enum BankRecoveryMapper {
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
         return value.isEmpty ? nil : value
+    }
+
+    private static func excelDateString(
+        _ row: [String],
+        _ index: Int
+    ) -> String? {
+        guard let value = string(row, index) else {
+            return nil
+        }
+
+        guard let serial = Double(value) else {
+            return value
+        }
+
+        // Excel's 1900 date system includes a fictitious leap day at serial 60.
+        let adjustedDays = serial - 25_569 + (serial < 60 ? 1 : 0)
+        let date = Date(timeIntervalSince1970: adjustedDays * 86_400)
+
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "dd/MM/yyyy"
+        return formatter.string(from: date)
     }
 
     private static func integer(

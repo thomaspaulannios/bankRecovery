@@ -11,14 +11,65 @@ struct HomeView: View {
 
     @State private var showFilePicker = false
     @State private var showFilters = false
-    @State private var selectedNPAClass: NPAClass? = nil
-    @State private var selectedNPAType: NPAType? = nil
+    @State private var selectedNPAClasses: Set<NPAClass> = []
+    @State private var selectedNPATypes: Set<NPAType> = []
+    @State private var sortByNPAClass = true
+    @State private var searchText: String = ""
+    @State private var effectiveSearchText: String = ""
 
     private var filteredAccounts: [BankRecoveryModel] {
         viewModel.accounts.filter { account in
-            let classMatch = selectedNPAClass == nil || account.npaClass == selectedNPAClass
-            let typeMatch = selectedNPAType == nil || account.npaType == selectedNPAType
-            return classMatch && typeMatch
+            let classMatch = selectedNPAClasses.isEmpty || account.npaClass.map(selectedNPAClasses.contains) == true
+            let typeMatch = selectedNPATypes.isEmpty || account.npaType.map(selectedNPATypes.contains) == true
+
+            // Search filter: matches name or account number
+            let query = effectiveSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
+            if query.isEmpty {
+                return classMatch && typeMatch
+            }
+
+            let nameMatch = account.name.localizedCaseInsensitiveContains(query)
+            let accountMatch: Bool = {
+                // Only attempt numeric match if query contains only digits
+                let digitsOnly = CharacterSet.decimalDigits.isSuperset(of: CharacterSet(charactersIn: query)) && !query.isEmpty
+                if digitsOnly {
+                    let accountString = String(account.accountNumber)
+                    return accountString.contains(query)
+                } else {
+                    return false
+                }
+            }()
+
+            return classMatch && typeMatch && (nameMatch || accountMatch)
+        }
+    }
+
+    private var displayedAccounts: [BankRecoveryModel] {
+        let classOrder: [NPAClass] = [.d3, .d2, .d1, .subStd, .sma2, .sma1]
+        return filteredAccounts.sorted { first, second in
+            guard let firstClass = first.npaClass else {
+                return false
+            }
+            guard let secondClass = second.npaClass else {
+                return true
+            }
+
+            let firstRank = classOrder.firstIndex(of: firstClass) ?? classOrder.count
+            let secondRank = classOrder.firstIndex(of: secondClass) ?? classOrder.count
+            return sortByNPAClass
+                ? firstRank < secondRank
+                : firstRank > secondRank
+        }
+    }
+
+    private var hasActiveFilter: Bool {
+        !selectedNPAClasses.isEmpty ||
+        !selectedNPATypes.isEmpty
+    }
+
+    private var filteredNPATotal: Double {
+        filteredAccounts.reduce(0) { total, account in
+            total + (account.npaAmount ?? 0)
         }
     }
 
@@ -26,8 +77,19 @@ struct HomeView: View {
 
         VStack(spacing: 0) {
 
+            if hasActiveFilter {
+                HStack {
+                    Text("Number of records:  " + String(filteredAccounts.count))
+                    Spacer()
+                    Text("Total NPA amount:  " + String(Int(filteredNPATotal)))
+                }
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+            }
+
             // Account List
-            if filteredAccounts.isEmpty {
+            if displayedAccounts.isEmpty {
 
                 Spacer()
 
@@ -42,7 +104,7 @@ struct HomeView: View {
             } else {
 
                 List {
-                    ForEach(filteredAccounts) { account in
+                    ForEach(displayedAccounts) { account in
 
                         NavigationLink {
                             AccountDetailView(account: account)
@@ -74,6 +136,13 @@ struct HomeView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
         }
+        .searchable(
+            text: $searchText,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Search by name or account number"
+        )
+        .textInputAutocapitalization(.never)
+        .disableAutocorrection(true)
         .navigationTitle("Bank Recovery")
         .toolbar {
 
@@ -130,16 +199,28 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showFilters) {
             FilterView(
-                selectedNPAClass: $selectedNPAClass,
-                selectedNPAType: $selectedNPAType,
+                selectedNPAClasses: $selectedNPAClasses,
+                selectedNPATypes: $selectedNPATypes,
+                sortByNPAClass: $sortByNPAClass,
                 onClear: {
-                    selectedNPAClass = nil
-                    selectedNPAType = nil
+                    selectedNPAClasses.removeAll()
+                    selectedNPATypes.removeAll()
+                    sortByNPAClass = true
                 }
             )
             .presentationDetents([.medium, .large])
         }
+        .onChange(of: searchText) { newValue in
+            // Debounce updates slightly to keep UI smooth while typing
+            let current = newValue
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                if current == searchText { // still the latest
+                    effectiveSearchText = current
+                }
+            }
+        }
         .onAppear {
+            effectiveSearchText = searchText
             viewModel.setModelContext(modelContext)
         }
     }
