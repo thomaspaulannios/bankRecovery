@@ -3,8 +3,8 @@ import SwiftUI
 struct FilterView: View {
     @Environment(\.dismiss) private var dismiss
 
-    @Binding var selectedNPAClass: NPAClass?
-    @Binding var selectedNPAType: NPAType?
+    @Binding var selectedNPAClasses: Set<NPAClass>
+    @Binding var selectedNPATypes: Set<NPAType>
 
     var onClear: () -> Void
 
@@ -12,29 +12,25 @@ struct FilterView: View {
         NavigationStack {
             Form {
                 Section("NPA Class") {
-                    Picker("Class", selection: Binding(
-                        get: { selectedNPAClass },
-                        set: { newValue in selectedNPAClass = newValue }
-                    )) {
-                        Text("All").tag(NPAClass?.none)
-                        ForEach(NPAClass.allCases, id: \.self) { value in
-                            Text(value.rawValue).tag(Optional(value))
+                    ForEach(NPAClass.allCases, id: \.self) { value in
+                        selectionRow(
+                            value.rawValue,
+                            isSelected: selectedNPAClasses.contains(value)
+                        ) {
+                            toggle(value, in: &selectedNPAClasses)
                         }
                     }
-                    .pickerStyle(.navigationLink)
                 }
 
                 Section("NPA Type") {
-                    Picker("Type", selection: Binding(
-                        get: { selectedNPAType },
-                        set: { newValue in selectedNPAType = newValue }
-                    )) {
-                        Text("All").tag(NPAType?.none)
-                        ForEach(NPAType.allCases, id: \.self) { value in
-                            Text(value.rawValue).tag(Optional(value))
+                    ForEach(NPAType.allCases, id: \.self) { value in
+                        selectionRow(
+                            value.rawValue,
+                            isSelected: selectedNPATypes.contains(value)
+                        ) {
+                            toggle(value, in: &selectedNPATypes)
                         }
                     }
-                    .pickerStyle(.navigationLink)
                 }
             }
             .navigationTitle("Filters")
@@ -52,12 +48,43 @@ struct FilterView: View {
             }
         }
     }
+
+    private func selectionRow(
+        _ title: String,
+        isSelected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                    .foregroundStyle(.primary)
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.tint)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func toggle<Value: Hashable>(
+        _ value: Value,
+        in selection: inout Set<Value>
+    ) {
+        if selection.contains(value) {
+            selection.remove(value)
+        } else {
+            selection.insert(value)
+        }
+    }
 }
 
 #Preview {
     FilterView(
-        selectedNPAClass: .constant(nil),
-        selectedNPAType: .constant(nil),
+        selectedNPAClasses: .constant([]),
+        selectedNPATypes: .constant([]),
         onClear: {}
     )
 }
