@@ -56,7 +56,7 @@ extension PersistedAccount {
         self.init(
             slNo: model.slNo,
             accountNumber: model.accountNumber,
-            schemeDesc: model.schemeDesc,
+            schemeDesc: model.schemeDesc?.rawValue ?? "",
             name: model.name,
             phoneNum: model.phoneNum
         )
@@ -76,7 +76,7 @@ extension PersistedAccount {
 
     func update(from model: BankRecoveryModel) {
         self.slNo = model.slNo
-        self.schemeDesc = model.schemeDesc
+        self.schemeDesc = model.schemeDesc?.rawValue ?? ""
         self.name = model.name
         self.phoneNum = model.phoneNum
         self.issueDate = model.issueDate
@@ -97,7 +97,7 @@ extension PersistedAccount {
     func toDomain() -> BankRecoveryModel {
         var model = BankRecoveryModel(
             slNo: self.slNo,
-            schemeDesc: self.schemeDesc,
+            schemeDesc: SchemeDesc(rawValue: self.schemeDesc),
             accountNumber: self.accountNumber,
             name: self.name,
             phoneNum: self.phoneNum

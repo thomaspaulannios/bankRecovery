@@ -22,7 +22,7 @@ struct AccountDetailView: View {
             Section("Account Details") {
 
                 detailRow("SL No", "\(account.slNo)")
-                detailRow("Scheme", account.schemeDesc)
+                detailRow("Scheme", account.schemeDesc?.rawValue ?? "Unknown")
                 detailRow("Account Number", String(account.accountNumber))
                 detailRow("Name", account.name)
                 detailRow("Phone", "\(account.phoneNum)")

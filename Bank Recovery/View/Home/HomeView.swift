@@ -13,6 +13,7 @@ struct HomeView: View {
     @State private var showFilters = false
     @State private var selectedNPAClasses: Set<NPAClass> = []
     @State private var selectedNPATypes: Set<NPAType> = []
+    @State private var selectedSchemeDescs: Set<SchemeDesc> = []
     @State private var sortByNPAClass = true
     @State private var searchText: String = ""
     @State private var effectiveSearchText: String = ""
@@ -21,11 +22,12 @@ struct HomeView: View {
         viewModel.accounts.filter { account in
             let classMatch = selectedNPAClasses.isEmpty || account.npaClass.map(selectedNPAClasses.contains) == true
             let typeMatch = selectedNPATypes.isEmpty || account.npaType.map(selectedNPATypes.contains) == true
+            let schemeMatch = selectedSchemeDescs.isEmpty || account.schemeDesc.map(selectedSchemeDescs.contains) == true
 
             // Search filter: matches name or account number
             let query = effectiveSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
             if query.isEmpty {
-                return classMatch && typeMatch
+                return classMatch && typeMatch && schemeMatch
             }
 
             let nameMatch = account.name.localizedCaseInsensitiveContains(query)
@@ -40,7 +42,7 @@ struct HomeView: View {
                 }
             }()
 
-            return classMatch && typeMatch && (nameMatch || accountMatch)
+            return classMatch && typeMatch && schemeMatch && (nameMatch || accountMatch)
         }
     }
 
@@ -64,7 +66,8 @@ struct HomeView: View {
 
     private var hasActiveFilter: Bool {
         !selectedNPAClasses.isEmpty ||
-        !selectedNPATypes.isEmpty
+        !selectedNPATypes.isEmpty ||
+        !selectedSchemeDescs.isEmpty
     }
 
     private var filteredNPATotal: Double {
@@ -201,10 +204,12 @@ struct HomeView: View {
             FilterView(
                 selectedNPAClasses: $selectedNPAClasses,
                 selectedNPATypes: $selectedNPATypes,
+                selectedSchemeDescs: $selectedSchemeDescs,
                 sortByNPAClass: $sortByNPAClass,
                 onClear: {
                     selectedNPAClasses.removeAll()
                     selectedNPATypes.removeAll()
+                    selectedSchemeDescs.removeAll()
                     sortByNPAClass = true
                 }
             )

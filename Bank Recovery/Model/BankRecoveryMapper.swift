@@ -31,7 +31,7 @@ enum BankRecoveryMapper {
                 // MARK: Required
 
                 slNo: slNo,
-                schemeDesc: schemeDesc,
+                schemeDesc: SchemeDesc(rawValue: schemeDesc.uppercased()),
                 accountNumber: accountNumber,
                 name: name,
                 phoneNum: phoneNum,

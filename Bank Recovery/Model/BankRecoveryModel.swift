@@ -8,7 +8,7 @@ struct BankRecoveryModel: Codable, Identifiable, Sendable {
         accountNumber
     }
 
-    var schemeDesc: String
+    var schemeDesc: SchemeDesc?
     var accountNumber: Int
     var name: String
     var phoneNum: Int

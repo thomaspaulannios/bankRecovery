@@ -25,6 +25,10 @@ struct AccountRowView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
+            Text("Scheme: " + (account.schemeDesc?.rawValue ?? "-"))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
             HStack {
 
                 Text(account.npaClass?.rawValue ?? "-")

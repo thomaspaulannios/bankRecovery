@@ -5,7 +5,10 @@ struct FilterView: View {
 
     @Binding var selectedNPAClasses: Set<NPAClass>
     @Binding var selectedNPATypes: Set<NPAType>
+    @Binding var selectedSchemeDescs: Set<SchemeDesc>
     @Binding var sortByNPAClass: Bool
+
+    @State private var schemeSearchText = ""
 
     var onClear: () -> Void
 
@@ -34,6 +37,20 @@ struct FilterView: View {
                     }
                 }
 
+                Section("Scheme") {
+                    TextField("Search schemes", text: $schemeSearchText)
+                        .textInputAutocapitalization(.characters)
+
+                    ForEach(filteredSchemeDescs, id: \.self) { value in
+                        selectionRow(
+                            value.rawValue,
+                            isSelected: selectedSchemeDescs.contains(value)
+                        ) {
+                            toggle(value, in: &selectedSchemeDescs)
+                        }
+                    }
+                }
+
                 Section("Sort") {
                     Toggle("Sort NPA in ascending order", isOn: $sortByNPAClass)
                 }
@@ -43,6 +60,7 @@ struct FilterView: View {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Clear") {
                         onClear()
+                        schemeSearchText = ""
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -51,6 +69,15 @@ struct FilterView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var filteredSchemeDescs: [SchemeDesc] {
+        let query = schemeSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return SchemeDesc.allCases }
+
+        return SchemeDesc.allCases.filter {
+            $0.rawValue.localizedCaseInsensitiveContains(query)
         }
     }
 
@@ -90,6 +117,7 @@ struct FilterView: View {
     FilterView(
         selectedNPAClasses: .constant([]),
         selectedNPATypes: .constant([]),
+        selectedSchemeDescs: .constant([]),
         sortByNPAClass: .constant(true),
         onClear: {}
     )
