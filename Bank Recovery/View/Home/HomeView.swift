@@ -81,12 +81,24 @@ struct HomeView: View {
         VStack(spacing: 0) {
 
             if hasActiveFilter {
-                HStack {
-                    Text("Number of records:  " + String(filteredAccounts.count))
-                    Spacer()
-                    Text("Total NPA amount:  " + String(Int(filteredNPATotal)))
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 0) {
+                        Text("Number of records: ")
+                        Text(String(filteredAccounts.count))
+                            .font(.headline)
+                            .bold()
+                            .foregroundStyle(.red)
+                    }
+                    HStack(spacing: 0) {
+                        Text("Total NPA amount: ")
+                        Text("Rs: \(Int(filteredNPATotal))")
+                            .font(.headline)
+                            .bold()
+                            .foregroundStyle(.red)
+                    }
                 }
                 .font(.subheadline.weight(.medium))
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
             }

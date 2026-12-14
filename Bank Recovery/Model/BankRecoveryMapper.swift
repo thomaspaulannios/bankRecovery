@@ -16,7 +16,7 @@ enum BankRecoveryMapper {
     static func map(_ rows: [[String]]) -> [BankRecoveryModel] {
 
         // Skip Excel header row
-        return rows.dropFirst().compactMap { row in
+        return rows.compactMap { row in
 
             guard let accountNumber = integer(row, 2),
                   let slNo = integer(row, 0),
@@ -87,7 +87,7 @@ enum BankRecoveryMapper {
 
         let model = ARCModel(
             regNoticeARC: excelDateString(row, 16),
-            arcNumber: integer(row, 17),
+            arcNumber: string(row, 17),
             arcDate: excelDateString(row, 18),
             arcAward: excelDateString(row, 19),
             epFiling: excelDateString(row, 20),

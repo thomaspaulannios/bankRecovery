@@ -9,7 +9,7 @@
 struct ARCModel: Codable, Sendable {
 
     var regNoticeARC: String?
-    var arcNumber: Int?
+    var arcNumber: String?
     var arcDate: String?
     var arcAward: String?
     var epFiling: String?
